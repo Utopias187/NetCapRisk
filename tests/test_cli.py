@@ -27,3 +27,29 @@ def test_missing_command_exits_with_an_error():
         main([])
 
     assert error.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["dos", "--rs", "1", "--rc", "1", "--backbone", "1", "--N", "0"],
+        ["assess", "--input", "missing.json"],
+        ["assess", "--input", "README.md"],
+    ],
+)
+def test_bad_input_prints_a_short_error(argv, capsys):
+    with pytest.raises(SystemExit) as error:
+        main(argv)
+
+    assert error.value.code == 2
+    assert "netcaprisk: error:" in capsys.readouterr().err
+
+
+def test_config_missing_a_setting_prints_its_name(tmp_path, capsys):
+    config = tmp_path / "config.json"
+    config.write_text('{"single_path": {"links_mbps": [1]}}')
+
+    with pytest.raises(SystemExit):
+        main(["assess", "--input", str(config)])
+
+    assert "missing setting 'rs_mbps'" in capsys.readouterr().err

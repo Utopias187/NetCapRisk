@@ -41,8 +41,9 @@ def dos_sweep(
         risk = []
         if headroom <= warn_threshold:
             risk.append("low_headroom")
-        if per_flow <= 0.05 * R_backbone_mbps:
-            risk.append("dos_prone")
+            # a small share only signals overload when the link is also nearly full
+            if per_flow <= 0.05 * R_backbone_mbps:
+                risk.append("dos_prone")
 
         results.append(
             {
