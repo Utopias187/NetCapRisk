@@ -197,4 +197,9 @@ def main(argv: Optional[List[str]] = None) -> None:
     if args.command == "single" and args.names is not None and len(args.names) == 0:
         args.names = None
 
-    args.func(args)
+    try:
+        args.func(args)
+    except KeyError as error:
+        parser.error(f"missing setting {error}")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
